@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14191d"><title>昨日的我 · 15 秒时间循环</title>
+<style>/*SKIN*/</style></head>
+<body>
+<main id="app">
+  <header>
+    <div class="brand"><svg viewBox="0 0 52 40" width="50" height="40" aria-hidden="true"><path fill="#70402a" d="M1 10H23V34H1z"/><path fill="#bb572e" d="M9 6H33V34H9z"/><path fill="#ff702c" d="M18 2H48V31H18zm2 31h10v5H20zm17 0h10v5H37z"/><path fill="#11191e" d="M23 10h25v13H23z"/><path fill="#fff9df" d="M32 13h4v7h-4zm9 0h4v7h-4z"/></svg><h1>昨日的我</h1></div>
+    <span class="brandText">TIME LOOP<span class="dot"></span>15 SEC</span>
+    <nav>
+      <button id="select" aria-label="选择关卡"><svg viewBox="0 0 20 20"><path d="M2 2h6v6H2zM12 2h6v6h-6zM2 12h6v6H2zM12 12h6v6h-6z"/></svg><span>选关</span></button>
+      <button id="hint" aria-label="查看提示"><svg viewBox="0 0 20 20"><path d="M7 14C7 10.8 4 11 4 7a6 6 0 0112 0c0 4-3 4-3 7zm1 3h4M10 11V8"/></svg><span>提示</span></button>
+      <button id="sound" aria-label="关闭音效" title="音效 M"><svg viewBox="0 0 20 20"><path d="M2 7h4l5-4v14l-5-4H2z"/><path class="on" d="M14 7q3 3 0 6m2-9q6 6 0 12"/><path class="off" d="M14 7l5 6m0-6l-5 6"/></svg></button>
+      <button id="pause" aria-label="暂停游戏" title="暂停 Esc"><svg viewBox="0 0 20 20"><path d="M6 3v14M14 3v14" stroke-width="3.5"/></svg></button>
+    </nav>
+  </header>
+  <div id="console">
+    <section id="screen">
+      <canvas id="room" width="2240" height="1000" aria-label="时间循环解谜场景，橙色角色是现在的你"></canvas>
+      <div id="titleblock"><div class="roomtop"><b id="no">01</b><h2 id="title"></h2></div><div id="objective"></div></div>
+      <div id="notice" role="status"></div>
+      <button id="stopDemo" hidden>退出演示 <kbd>Esc</kbd></button>
+    </section>
+    <div class="deck">
+      <div id="timebox"><strong id="time">15.00</strong><div><i id="led"></i><span id="state">等待移动</span></div></div>
+      <div class="trackbox"><canvas id="rail" aria-label="本轮及各回声的时间线"></canvas></div>
+      <div class="echoBox"><div><span class="echoWord">回声</span><span id="count">0 / 1</span></div><div id="slots"></div></div>
+    </div>
+    <div id="overlay" hidden><div id="dialog" role="dialog" aria-modal="true" aria-labelledBy="modalTitle"></div></div>
+  </div>
+  <footer id="bar">
+    <div class="action twin"><button data-key="ArrowLeft" aria-label="向左"><kbd>←</kbd></button><button data-key="ArrowRight" aria-label="向右"><kbd>→</kbd></button><span>移动</span></div>
+    <button class="action" data-key="Space"><kbd>空格</kbd><span>跳跃</span></button>
+    <button class="action accent" data-key="Enter" id="record"><kbd>Enter</kbd><span id="rlabel">录下回声</span></button>
+    <button class="action" data-key="ShiftLeft" title="按住可放慢时间"><kbd>Shift</kbd><span>慢放</span></button>
+    <span class="spacer"></span>
+    <button class="action" data-key="KeyZ" id="undo"><kbd>Z</kbd><span>撤销回声</span></button>
+    <button class="action" data-key="KeyQ"><kbd>Q</kbd><span>重试本轮</span></button>
+    <button class="action" data-key="KeyT"><kbd>T</kbd><span>重置本关</span></button>
+  </footer>
+</main>
+<script>/*GAME*/</script>
+</body></html>

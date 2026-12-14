@@ -1,0 +1,1084 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14191d"><title>昨日的我 · 15 秒时间循环</title>
+<style>*{box-sizing:border-box} [hidden]{display:none!important}
+:root{color-scheme:dark;--ink:#19252d;--quiet:#94a3aa;--paper:#f4f3e9;--orange:#ff7534;--mint:#60d8c3;--line:#384247;--mono:"Cascadia Mono","SFMono-Regular",Consolas,monospace;font-family:"Microsoft YaHei UI","Microsoft YaHei","PingFang SC",system-ui,sans-serif}
+html,body{margin:0;min-height:100%;overflow-x:hidden}
+body{min-height:100dvh;display:grid;place-items:center;background:#14191d;color:var(--paper);user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+button{color:inherit;background:none;border:0;font:inherit;font-weight:600;cursor:pointer;border-radius:5px;padding:0;touch-action:none;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:2px solid var(--orange);outline-offset:4px}
+button:disabled{opacity:.32;cursor:default}
+#app{width:min(94vw,calc((100dvh - 36px)*1.49),1530px);container-type:inline-size;margin:16px auto}
+header,footer,.brand,.action,nav,.roomtop,.brandText,nav button,.deck{display:flex;align-items:center}
+header{justify-content:space-between;height:5.6cqw;margin:0 0 1.15cqw}
+.brand{gap:.78cqw}.brand svg{height:3.35cqw;width:4.22cqw}
+h1,h2,h3,p{margin:0}h1{font-size:2.3cqw;line-height:1;font-weight:900;letter-spacing:.065em}
+.brandText{font:600 1.04cqw/1 var(--mono);letter-spacing:.1em;color:#99a8ad;gap:.65cqw;border-left:1px solid #4c565c;padding-left:1.68cqw;margin-left:1.5cqw}
+.dot{display:inline-block;width:.35cqw;height:.35cqw;background:var(--orange)}
+nav{gap:.55cqw;margin-left:auto}
+nav button{height:3.22cqw;color:#e5e8e3;justify-content:center;padding:0 1.13cqw;gap:.54cqw;font-size:1.21cqw;border:1px solid #39444a;background:#1d2429}
+nav svg{fill:none;stroke:currentColor;stroke-linejoin:round;stroke-width:1.75;stroke-linecap:round;width:1.6cqw;height:1.6cqw}
+#sound,#pause{padding:0;width:3.35cqw}
+nav button:hover,.alt:hover{background:#323e45;border-color:#829098}
+.off,.muted .on{display:none}.muted .off{display:block}.muted{color:#a7b1b8}
+#console{position:relative;border-radius:.68cqw;overflow:hidden;box-shadow:0 14px 45px #0003,0 0 0 1px #404c51;background:#1c252b;isolation:isolate}
+#screen{aspect-ratio:112/50;position:relative;background:var(--paper);color:var(--ink)}
+#room{width:100%;height:100%;display:block;touch-action:none}
+#titleblock.fade{opacity:.13}#titleblock{transition:opacity .12s;pointer-events:none;position:absolute;top:2.35cqw;left:2.6cqw}
+.roomtop{gap:1.05cqw}
+#no{font:bold 1.66cqw/2.55cqw var(--mono);background:var(--ink);color:#fff9e9;text-align:center;min-width:3.65cqw;padding:0 .35cqw;border-radius:3px}
+#title{font-size:2.05cqw;letter-spacing:.045em;line-height:1}
+#objective{font-size:1.34cqw;font-weight:600;letter-spacing:.01em;line-height:1.55;margin-top:.92cqw;color:#42525a;text-shadow:0 1px #f7f8eb}
+#notice,#stopDemo{position:absolute;left:50%;transform:translate(-50%,.5cqw);background:#17232bf5;padding:.76cqw 1.42cqw;top:9.7cqw;border-radius:4px;font-size:1.2cqw;font-weight:650;line-height:1.45;opacity:0;color:white;pointer-events:none;transition:opacity .14s,transform .14s;white-space:nowrap}
+#notice.on{opacity:1;transform:translate(-50%,0)}
+#stopDemo{opacity:1;pointer-events:auto;left:auto;right:2cqw;top:1.7cqw;transform:none}
+.deck{height:8.9cqw;gap:2.35cqw;padding:1cqw 2.58cqw;background:#1d262c;border-top:1px solid #49545a}
+#timebox{width:11.6cqw;font-family:var(--mono)}
+#time{font-size:3.35cqw;letter-spacing:-.045em;line-height:1;display:block;font-variant-numeric:tabular-nums}
+#timebox>div{display:flex;align-items:center;gap:.57cqw;font:600 1.04cqw/1.4 system-ui,"Microsoft YaHei";color:#afbcc1;margin-top:.45cqw}
+#led{width:.7cqw;height:.7cqw;border-radius:50%;background:#9cabb2}#timebox.live #led{background:var(--orange);box-shadow:0 0 8px #ff753477}
+#timebox.urgent strong{color:#ff9260}
+.trackbox{height:6cqw;min-width:0;flex:1;position:relative}
+#rail{position:absolute;display:block;inset:0;width:100%;height:100%}
+.echoBox{width:12.8cqw;border-left:1px solid #435058;padding-left:2.55cqw}
+.echoBox>div{display:flex;align-items:center;justify-content:space-between;gap:.53cqw}
+.echoWord{font-size:1.11cqw;font-weight:600;color:#abbac0;letter-spacing:.14em}
+#count{font:bold 1.32cqw/1.2 var(--mono);color:#e5e7df}
+#slots{height:1.03cqw;margin-top:1.2cqw}
+#slots i{background:#111a1f;border:1px solid #56646a;border-radius:2px;height:100%;flex:1}
+footer{gap:2.25cqw;margin-top:1.37cqw;height:3.95cqw;padding:0 .17cqw}
+.action{font-size:1.18cqw;gap:.6cqw;color:#d0d8da;white-space:nowrap}
+.spacer{flex:1}
+kbd{display:inline-grid;place-items:center;height:2.42cqw;min-width:2.55cqw;padding:0 .55cqw;border:1px solid #4b575e;box-shadow:0 2px 0 #060c0e;background:#283139;color:#f1f4f4;border-radius:4px;font:bold 1.24cqw/1 var(--mono),"Microsoft YaHei";letter-spacing:0}
+.twin{gap:.32cqw}.twin span{margin-left:.27cqw}.twin kbd{font-size:1.62cqw}
+.accent span{color:#ff995e}.accent:disabled{opacity:.68}.accent:disabled span{color:#abb8bc}.accent:disabled kbd{background:#35424b;color:#b9c6c9;border-color:#56646c}.accent kbd,#bar button:not(:disabled):hover kbd,#bar button.active kbd{background:var(--orange);border-color:#ffac6b;color:#162129}
+#bar button.active kbd{transform:translateY(2px);box-shadow:none}
+#overlay{position:absolute;inset:0;display:grid;place-items:center;background:#131c23a6;backdrop-filter:blur(3px);z-index:2}
+#dialog{position:relative;width:41cqw;color:var(--ink);background:#faf9f0;border-radius:.63cqw;box-shadow:0 .65cqw 0 #111b21a6;padding:2.85cqw;animation:enter .16s ease-out}
+@keyframes enter{from{opacity:.5;transform:translateY(9px)}}
+#dialog .eyebrow{color:#aa4b20;font:bold 1.15cqw/1.4 var(--mono);letter-spacing:.1em;margin-bottom:.86cqw}
+#dialog h2{font-size:2.4cqw;line-height:1.22;margin-bottom:1.38cqw}
+#dialog p{color:#46575f;font-size:1.37cqw;line-height:1.8;min-height:4.95cqw}
+#dialog .buttons{margin-top:2.1cqw;display:flex;gap:.9cqw;align-items:center;justify-content:flex-end}
+#dialog button{font-size:1.25cqw;line-height:1.3;border:1px solid #b4bec0;padding:.84cqw 1.32cqw}
+#dialog .prim{background:#ff793b;color:#172027;border-color:#ea6327}
+#dialog button:hover{background:#dde9e7}#dialog .prim:hover{background:#ff985d}
+#dialog .close{position:absolute;right:1.5cqw;top:1.5cqw;font-size:2.04cqw;width:2.9cqw;height:2.9cqw;border:none;color:var(--ink);padding:0}
+#dialog.choose{width:65cqw;padding:2.2cqw 2.7cqw 2.75cqw}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:.82cqw}
+#dialog .level{position:relative;padding:1cqw 1.25cqw;text-align:left;display:grid;line-height:1.42;gap:.41cqw}
+.level b{font:700 1.18cqw var(--mono);color:#59676c}
+.level strong{font-size:1.42cqw}.level small{color:#53626b;font-size:1.02cqw;font-weight:500}
+#dialog .level.current{border-color:#e96b22;box-shadow:0 0 0 1px #e96b22;background:#fff0d9}
+.level i{font-style:normal;color:#008476;position:absolute;right:1cqw;top:1cqw}
+.result{display:flex;gap:2.7cqw;font-size:1.18cqw;color:#4e6066}.result b{display:block;color:#152329;font:700 2.02cqw var(--mono);margin-bottom:.4cqw}
+@media(pointer:coarse),(max-width:800px){#app{width:min(97vw,calc((100dvh - 12px)*1.42));margin:5px auto}footer{height:5.3cqw;gap:1.28cqw}kbd{min-width:4.7cqw;height:4.6cqw;font-size:1.7cqw}.twin kbd{font-size:2cqw}.action{font-size:1.42cqw}nav button{height:4cqw}#sound,#pause{width:4cqw}#bar button{padding:.3cqw}.spacer{flex:1}}
+@media(max-width:935px) and (orientation:landscape){footer{gap:1.2cqw}.action{font-size:1.28cqw}#bar button{padding:.06cqw}#bar kbd{min-width:3.6cqw}}
+@media(max-aspect-ratio:1/1) and (max-width:760px){#app{width:98vw}header{height:10cqw}.brand svg{width:7cqw;height:6cqw}h1{font-size:4cqw}.brandText{display:none}nav button{font-size:2.4cqw;height:7cqw}nav svg{width:3.5cqw;height:3.5cqw}#pause,#sound{width:7cqw}footer{height:auto;flex-wrap:wrap;justify-content:space-evenly;padding-top:2cqw}.action{font-size:2.4cqw}kbd{height:8cqw;min-width:8cqw;font-size:3cqw}.twin kbd{font-size:4cqw}.spacer{flex-basis:100%}#dialog{width:68cqw}#dialog p{font-size:2.3cqw}#dialog button{font-size:2cqw}#dialog h2{font-size:3cqw}#dialog.choose{width:85cqw}.level strong{font-size:2.25cqw}.level small{font-size:1.6cqw}}
+</style></head>
+<body>
+<main id="app">
+  <header>
+    <div class="brand"><svg viewBox="0 0 52 40" width="50" height="40" aria-hidden="true"><path fill="#70402a" d="M1 10H23V34H1z"/><path fill="#bb572e" d="M9 6H33V34H9z"/><path fill="#ff702c" d="M18 2H48V31H18zm2 31h10v5H20zm17 0h10v5H37z"/><path fill="#11191e" d="M23 10h25v13H23z"/><path fill="#fff9df" d="M32 13h4v7h-4zm9 0h4v7h-4z"/></svg><h1>昨日的我</h1></div>
+    <span class="brandText">TIME LOOP<span class="dot"></span>15 SEC</span>
+    <nav>
+      <button id="select" aria-label="选择关卡"><svg viewBox="0 0 20 20"><path d="M2 2h6v6H2zM12 2h6v6h-6zM2 12h6v6H2zM12 12h6v6h-6z"/></svg><span>选关</span></button>
+      <button id="hint" aria-label="查看提示"><svg viewBox="0 0 20 20"><path d="M7 14C7 10.8 4 11 4 7a6 6 0 0112 0c0 4-3 4-3 7zm1 3h4M10 11V8"/></svg><span>提示</span></button>
+      <button id="sound" aria-label="关闭音效" title="音效 M"><svg viewBox="0 0 20 20"><path d="M2 7h4l5-4v14l-5-4H2z"/><path class="on" d="M14 7q3 3 0 6m2-9q6 6 0 12"/><path class="off" d="M14 7l5 6m0-6l-5 6"/></svg></button>
+      <button id="pause" aria-label="暂停游戏" title="暂停 Esc"><svg viewBox="0 0 20 20"><path d="M6 3v14M14 3v14" stroke-width="3.5"/></svg></button>
+    </nav>
+  </header>
+  <div id="console">
+    <section id="screen">
+      <canvas id="room" width="2240" height="1000" aria-label="时间循环解谜场景，橙色角色是现在的你"></canvas>
+      <div id="titleblock"><div class="roomtop"><b id="no">01</b><h2 id="title"></h2></div><div id="objective"></div></div>
+      <div id="notice" role="status"></div>
+      <button id="stopDemo" hidden>退出演示 <kbd>Esc</kbd></button>
+    </section>
+    <div class="deck">
+      <div id="timebox"><strong id="time">15.00</strong><div><i id="led"></i><span id="state">等待移动</span></div></div>
+      <div class="trackbox"><canvas id="rail" aria-label="本轮及各回声的时间线"></canvas></div>
+      <div class="echoBox"><div><span class="echoWord">回声</span><span id="count">0 / 1</span></div><div id="slots"></div></div>
+    </div>
+    <div id="overlay" hidden><div id="dialog" role="dialog" aria-modal="true" aria-labelledBy="modalTitle"></div></div>
+  </div>
+  <footer id="bar">
+    <div class="action twin"><button data-key="ArrowLeft" aria-label="向左"><kbd>←</kbd></button><button data-key="ArrowRight" aria-label="向右"><kbd>→</kbd></button><span>移动</span></div>
+    <button class="action" data-key="Space"><kbd>空格</kbd><span>跳跃</span></button>
+    <button class="action accent" data-key="Enter" id="record"><kbd>Enter</kbd><span id="rlabel">录下回声</span></button>
+    <button class="action" data-key="ShiftLeft" title="按住可放慢时间"><kbd>Shift</kbd><span>慢放</span></button>
+    <span class="spacer"></span>
+    <button class="action" data-key="KeyZ" id="undo"><kbd>Z</kbd><span>撤销回声</span></button>
+    <button class="action" data-key="KeyQ"><kbd>Q</kbd><span>重试本轮</span></button>
+    <button class="action" data-key="KeyT"><kbd>T</kbd><span>重置本关</span></button>
+  </footer>
+</main>
+<script>(()=>{
+'use strict';
+// Coordinates use feet as the vertical origin. Gates descend to the named floor.
+const W=1120,H=500,FPS=60,MAX=15*FPS;
+const maps=[
+ {
+ name:'借一个我', tag:'留下一段回声', slots:1, start:[263,410], end:[1005,342],
+ blocks:[[0,410,1120,100],[0,362,64,48],[399,350,154,60],[856,342,264,68]],
+ pads:[[132,410,102]],doors:[[700,410,1]],
+ goal:'向左踩住 A，按 Enter 留下回声。再向右走到出口。',
+ tips:['走到左侧发光的 A 踏板上，停下，再按 Enter。','现在往右走。过去的你会自己去踩 A，挡路的台阶可以跳过去。'],
+ notes:[[132,277,'A','先踩这里'],[1005,202,'out','出口']]
+ },
+ {
+ name:'差一个肩膀',tag:'把自己变成台阶',slots:1,start:[130,412],end:[994,207],
+ blocks:[[0,412,1120,96],[504,276,616,136],[860,207,260,69]],
+ goal:'高墙差一点跳不上去。试着借用自己的肩膀。',
+ tips:['走到第一面高墙跟前，紧贴墙脚按 Enter。','跳到回声的头顶，落稳后再跳一次，就能翻上去。'],
+ notes:[[439,309,'up','落脚点']]
+ },
+ {
+ name:'悬停一瞬',tag:'半空也能录制',slots:1,start:[130,391],end:[1005,336],
+ blocks:[[0,391,345,130],[657,391,463,130],[882,336,238,55]],
+ goal:'第一次起跳后，在下落途中按 Enter。回声会悬停在半空。',
+ tips:['贴近左崖边缘，向右跳。身体落到虚框的位置时按 Enter。','让回声先跳半拍，再跳到它头顶。太高或太低时，按 Z 重录。'],
+ target:[500,371]
+ },
+ {
+ name:'两处同时',tag:'多重回声',slots:2,start:[277,410],end:[1025,328],
+ blocks:[[0,410,1120,110],[0,330,176,80],[520,337,157,73],[930,328,190,82]],
+ pads:[[91,330,94],[596,337,96]], doors:[[395,410,1],[815,410,3]],
+ goal:'右边的门需要 A、B 同时亮起。你有两段回声。',
+ tips:['第一轮跳上左侧的 A。按 Enter 录下站在 A 上的你。','第二轮过 A 门，在 B 上按 Enter。最后一轮让两个回声替你开门。','两盏灯亮起后，沿着上次的路线继续往右。']
+ },
+ {
+ name:'一人两职',tag:'让时间对齐',slots:1,start:[100,224],end:[1010,224],
+ blocks:[[0,224,250,34],[364,224,756,34],[0,418,1120,100]],
+ pads:[[520,418,162],[824,418,162]],doors:[[520,224,1],[824,224,2]],
+ goal:'只有一段回声。两扇门都要过。',
+ tips:['第一轮只往右走，不跳。掉到下层，连续跑过 A，再站到 B 上按 Enter。','第二轮跑到上层缺口前向右跳，越过缺口后继续跑。脚下的你会依次打开两道门。']
+ },
+ {
+ name:'玻璃的重量',tag:'携带晶体',slots:1,start:[150,401],end:[69,401],
+ blocks:[[0,401,370,110],[668,401,452,110],[855,332,265,69]],
+ glass:[[370,401,298]],key:[975,289],
+ goal:'带晶体回到左侧出口。拿到它以后，玻璃就托不住你了。',
+ tips:['先走到玻璃桥中央按 Enter。下一轮穿过桥去右侧拿晶体。','带上晶体回到右岸边，向左跳到回声头顶，再跳回出口。']
+ },
+ {
+ name:'渡船',tag:'乘上移动的回声',slots:1,start:[109,409],end:[1020,409],
+ blocks:[[0,409,319,110],[850,409,270,110]],
+ glass:[[319,409,531]],key:[196,297],
+ goal:'带着晶体过桥。桥比两次跳跃还长。',
+ tips:['第一轮只按住向右，先别拿晶体。走完桥，到右岸时按 Enter。','这一轮向右跑，刚起步就跳起来拿晶体。保持向右，落在回声头上。','站稳后可以松开方向键，等回声载你到右岸再去出口。']
+ },
+ {
+ name:'向上分岔',tag:'复用一条路线',slots:3,start:[224,414],end:[1031,143],
+ blocks:[[0,414,1120,100],[413,278,305,136],[0,191,302,35],[782,143,338,271]],
+ pads:[[156,191,106]],doors:[[936,143,1]],
+ goal:'开关和出口在两端，只有三段回声。',
+ tips:['第一段回声留在中间高台的左墙脚。之后每轮都从它的头顶登上中间。','第二轮从中间向左上方跳，站在 A 上录制。','第三段回声站在中间高台最右边缘。最后踩它的肩膀跳向右上方。','右侧的墙比台面高 135。站在回声上时，按住向右并起跳。']
+ },
+ {
+ name:'最后一班',tag:'最终测试',slots:2,start:[177,410],end:[1050,276],
+ blocks:[[0,410,436,108],[856,410,264,108],[918,276,202,134]],
+ pads:[[67,410,86],[886,410,58]],doors:[[278,410,1],[975,276,3]],
+ glass:[[436,410,420]],key:[371,296],
+ goal:'带晶体抵达终点。最后一段回声，要同时负责三件事。',
+ tips:['第一轮向左踩住 A，再按 Enter。它会为后面两轮开路。','第二轮保持向右，不跳。穿过玻璃桥，贴到右侧的墙脚踩住 B，按 Enter。','第三轮跟着第二个回声，刚过 A 门就起跳拿晶体。落在回声上，一路乘到 B。它同时是渡船、开门人和最后一级台阶。']
+ },
+ {
+ name:'倒序开门',tag:'挑战 · 逆向思考',slots:1,start:[100,224],end:[1010,224],
+ blocks:[[0,224,250,34],[364,224,756,34],[0,418,1120,100]],
+ pads:[[828,418,146],[417,418,146]],doors:[[480,224,1],[858,224,2]],
+ goal:'下层先遇见 B，上层却要先过 A。',
+ tips:['踏板可以走过两次。下层的你不必一直向右。','先下楼走到 A，再折返 B，站稳后录制。留在上层的你要等 A 亮起才会通过。']
+ },
+ {
+ name:'请等我一下',tag:'挑战 · 安排停留',slots:1,start:[267,405],end:[1030,405],
+ blocks:[[0,405,536,100],[931,405,189,100]],
+ pads:[[440,405,107]],doors:[[169,405,1]],
+ glass:[[536,405,395]],key:[74,370],
+ goal:'取回左侧晶体，再去右岸。只许录一段。',
+ tips:['同一个人要替你开门，还要载你过桥。时间不必全花在移动上。','第一轮先站在 A 上等三四秒，然后向右穿过整座玻璃桥再录制。','第二轮向左拿晶体，趁门还开着赶回 A，跳上回声，等它出发。']
+ },
+ {
+ name:'昨日的我',tag:'挑战 · 最后一次合作',slots:2,start:[96,254],end:[1036,254],
+ blocks:[[0,254,200,31],[310,254,210,31],[899,254,221,31],[0,427,1120,100]],
+ pads:[[832,427,146],[414,427,146]],doors:[[486,254,1],[851,254,2]],
+ glass:[[520,254,379]],key:[432,140],
+ goal:'两段回声，一枚晶体。带它穿过两扇门。',
+ tips:['第一轮要去下层，想想倒序开门的办法。','先沿下层走到 A 再回到 B。第二轮跳到上层，先别拿晶体，一直向右，直到走完整座桥。','第三轮跳过缺口后再跳一次，拿到晶体并落在第二段回声上。之后可以松开方向键，直到靠岸。']
+ }
+];
+for(const m of maps){m.pads=m.pads||[];m.doors=m.doors||[];m.glass=m.glass||[]}
+
+window.Ydata={maps,W,H,FPS,MAX};
+// Fixed 60 Hz. A tape stores immutable positions; a later trip can use a
+// shoulder or remove a bridge without changing an earlier trip's history.
+const Sim = (()=>{
+  const {maps,W,H,MAX,FPS}=typeof module!=='undefined'? require('./levels.js'):window.Ydata;
+  const radius=13, height=38,dt=1/FPS, speed=252;
+  const clamp=(v,l,h)=>Math.max(l,Math.min(v,h));
+  const clone=p=>({x:p.x,y:p.y,face:p.face,vx:p.vx,vy:p.vy,ground:p.ground,ride:p.ride});
+  function hasFoot(p,pad){
+    return Math.abs(p.y-pad[1])<1.6 && Math.abs(p.x-pad[0])<pad[2]/2+radius-2 && p.ground;
+  }
+  class Chamber{
+    constructor(n=0,notify=()=>{}){
+      this.index=n;this.m=maps[n];this.notify=notify;
+      this.tapes=[];this.fails=0;this.win=false;this.newTrip();
+    }
+    newTrip(){
+      this.tick=0;this.running=false;this.key=false;this.passThrough=-1;this.ignoreUntil=0;
+      this.actor={x:this.m.start[0],y:this.m.start[1],face:1,vx:0,vy:0,ground:true,ride:-1};
+      this.track=[clone(this.actor)];this.queue=0;this.grace=6;
+      this.echoes=this.tapes.map(t=>t[0]);this.held=this.signal();
+    }
+    signal(){
+      let mask=0;
+      this.m.pads.forEach((pad,i)=>{
+        if(hasFoot(this.actor,pad)||this.echoes.some(p=>hasFoot(p,pad)))mask|=1<<i;
+      });
+      return mask;
+    }
+    reset(reason='reset'){
+      if(this.win)return;
+      if(reason==='clear'){this.tapes=[];this.fails=0}
+      if(reason==='undo'){
+        if(this.tapes.length===0)reason='reset';else this.tapes.pop();
+      }
+      if(reason==='fall'||reason==='timeout')this.fails++;
+      const from=clone(this.actor);
+      this.newTrip();this.notify(reason,from);
+    }
+    save(auto=false){
+      if(this.win)return;
+      if(this.tapes.length>=this.m.slots){this.reset(auto?'timeout':'reset');return}
+      if(this.tick<2){this.notify('empty');return}
+      let end=clone(this.actor);
+      this.tapes.push(this.track);
+      this.newTrip();this.notify(auto?'auto':'save',end);
+    }
+    step(dir=0,jump=false,begin=false,drop=false){
+      if(this.win)return;
+      if(!this.running&&!(dir||jump||begin||drop))return;
+      this.running=true;
+      const p=this.actor,m=this.m;
+      const old=this.echoes;
+      this.tick++;
+      this.echoes=this.tapes.map(t=>t[Math.min(t.length-1,this.tick)]);
+      const before=this.held;
+      this.held=this.signal();
+      const walls=m.blocks.slice();
+      if(!this.key)for(const [x,y,w] of m.glass)walls.push([x,y,w,19]);
+      for(const [x,y,mask] of m.doors){
+        // A closing gate waits until the current traveler has cleared it.
+        if((this.held&mask)!==mask && !(Math.abs(p.x-x)<radius+11.999&&p.y-height<y))walls.push([x-12,-120,24,y+120]);
+      }
+      if(jump)this.queue=7;
+      if(drop&&p.ride>=0){this.passThrough=p.ride;this.ignoreUntil=this.tick+14;p.ride=-1;p.ground=false;this.grace=0;this.queue=0}
+      if(p.ground)this.grace=6;
+      let jumping=this.grace>0&&this.queue>0;
+      if(jumping){
+        p.vy=-644;p.ground=false;p.ride=-1;
+        this.queue=0;this.grace=0;this.notify('jump',p);
+      }
+      if(this.queue>0)this.queue--;
+      if(this.grace>0)this.grace--;
+      if(dir)p.face=dir;
+      p.vx=dir*speed;
+      const grounded=p.ground, startY=p.y, ride=p.ride;
+      let dx=p.vx*dt;
+      if(ride>=0){
+        let drift=this.echoes[ride].x-old[ride].x;
+        if(!dir||Math.sign(dir)===Math.sign(drift))dx=drift;
+        // On release, settle near the center of a moving shoulder.
+        if((!dir||Math.sign(dir)===Math.sign(drift))&&Math.abs(drift)>0)dx+=clamp(old[ride].x-p.x,-2.3,2.3);
+      }
+      for(const [x,y,w,h] of walls){
+        if(p.y<=y+.001||p.y-height>=y+h-.001)continue;
+        if(dx>0&&p.x+radius<=x+.001)dx=Math.min(dx,x-p.x-radius);
+        if(dx<0&&p.x-radius>=x+w-.001)dx=Math.max(dx,x+w-p.x+radius);
+      }
+      p.x=clamp(p.x+dx,radius,W-radius);
+      p.vy=Math.min(880,p.vy+1840*dt);
+      let dy=p.vy*dt;
+      if(ride>=0&&Math.abs(p.x-this.echoes[ride].x)<56){
+        dy=this.echoes[ride].y-height-p.y;
+      }
+      p.ground=false;p.ride=-1;
+      let fromFloor=false,hitHead=false;
+      for(const [x,y,w,h] of walls){
+        if(p.x+radius<=x+.001||p.x-radius>=x+w-.001)continue;
+        if(dy>=0&&p.y<=y+.001&&p.y+dy>=y-.001){
+          dy=y-p.y;fromFloor=true;
+        }else if(dy<0&&p.y-height>=y+h-.001&&p.y-height+dy<y+h){
+          dy=y+h+height-p.y;hitHead=true;
+        }
+      }
+      if(!drop&&!jumping&&!hitHead){
+        for(let i=0;i<this.echoes.length;i++){
+          const head=this.echoes[i],top=head.y-height;
+          if(i===this.passThrough&&this.tick<this.ignoreUntil)continue;
+          const ferry=this.key&&m.glass.length&&head.ground&&Math.abs(head.x-old[i].x)>1;
+          if(Math.abs(p.x-head.x)>(ferry?54:31))continue;
+          const onIt=ride===i;
+          // A modest edge catch forgives the last few pixels of a long jump.
+          const slack=(!grounded&&p.vy>=0)?14:2;
+          if(!onIt&&(p.vy<0||startY>old[i].y-height+slack))continue;
+          if(startY+dy>=top-.05&&(!fromFloor||top<startY+dy-.05)){
+            dy=top-startY;p.ride=i;fromFloor=false;
+          }
+        }
+      }
+      p.y+=dy;
+      if(fromFloor||p.ride>=0){p.vy=0;p.ground=true}
+      if(hitHead)p.vy=0;
+      if(p.y<height){p.y=height;p.vy=Math.max(0,p.vy);p.ride=-1}
+      if(!grounded&&p.ground)this.notify(p.ride>=0?'ride':'land',p);
+      if(p.y>H+36){this.reset('fall');return}
+      if(m.key&&!this.key&&Math.abs(p.x-m.key[0])<29&&Math.abs(p.y-20-m.key[1])<36){
+        this.key=true;this.notify('key',p);
+      }
+      this.held=this.signal();
+      if(this.held!==before)this.notify('switch',p);
+      this.track.push(clone(p));
+      if(Math.abs(p.x-m.end[0])<31&&Math.abs(p.y-m.end[1])<=55&&(!m.key||this.key)){
+        this.win=true;this.running=false;this.notify('win',p);return;
+      }
+      if(this.tick>=MAX)this.save(true);
+    }
+  }
+  return {Chamber,speed,height,radius,hasFoot,clamp};
+})();
+'use strict';
+
+// routes[level][trip] = [[direction, frames, jumpOnFirstFrame?], ...]
+// At each trip boundary press Enter (save). Time advances only through step().
+const routes = [
+  // 1. 踩住左侧的 A，第二轮向右。
+  [
+    [[-1,31],[0,15]],
+    [[1,20],[1,104,true],[1,46,true]],
+  ],
+  // 2. 留在墙脚，下一轮借肩翻墙。
+  [
+    [[1,88],[0,15]],
+    [[1,64],[1,38,true],[0,12],[1,78,true],[1,50,true]],
+  ],
+  // 3. 在下降途中保存，下一轮在崖边等回声先跳。
+  [
+    [[1,49],[1,39,true]],
+    [[1,49],[0,23],[1,39,true],[0,14],[1,72,true],[1,41,true]],
+  ],
+  // 4. 先留在 A，再等门开后去 B。
+  [
+    [[-1,10],[-1,34,true],[0,12]],
+    [[1,20],[0,20],[1,22],[1,34,true],[0,16]],
+    [[1,20],[0,20],[1,22],[1,85,true],[1,44,true]],
+  ],
+  // 5. 第一次从缺口落下，第二次越过缺口。
+  [
+    [[1,172],[0,10]],
+    [[1,29],[1,181,true]],
+  ],
+  // 6. 把回声留在桥中央，带晶体跳回去。
+  [
+    [[1,88],[0,12]],
+    [[1,148],[1,49,true],[0,12],[-1,70],[-1,38,true],[0,12],[-1,101,true]],
+  ],
+  // 7. 先走过玻璃桥，再起跳拿晶体，松开方向键乘船。
+  [
+    [[1,181],[0,12]],
+    [[1,39,true],[0,154],[1,29]],
+  ],
+  // 8. 在墙脚留下回声，向左开门，向右搭台阶。
+  [
+    [[1,42],[0,12]],
+    [[1,20],[1,38,true],[0,10],[1,23,true],[0,22],[-1,66,true],[0,12]],
+    [[1,20],[1,38,true],[0,10],[1,89,true],[0,12]],
+    [[1,20],[1,38,true],[0,10],[1,52,true],[1,37,true],[0,16],[1,70,true]],
+  ],
+  // 9. 先开 A 门，第二个回声运送乘客并踩住 B。
+  [
+    [[-1,26],[0,14]],
+    [[1,175],[0,10]],
+    [[1,29],[1,39,true],[0,118],[1,42,true]],
+  ],
+  // 挑战关 · 倒序、等待和双层协作。
+  [[[1,174],[0,16],[-1,98],[0,13]],[[1,29],[1,274,true]]],
+  [[[1,41],[0,186],[1,126],[0,8]],[[-1,57],[1,58],[1,37,true],[0,220],[1,8]]],
+  [[[1,175],[0,14],[-1,99],[0,13]],[[1,18],[1,280,true]],[[1,18],[1,43,true],[1,40,true],[0,208],[1,13]]],
+];
+// The test chamber is drawn from rectangles and paths. World coordinates never depend on display scale.
+const Ink=(()=>{
+ const paper='#f4f3eb',ink='#19272f',dark='#142128',ice='#fffdf1',orange='#ff692b',teal='#009781';
+ const echo=['#05a993','#7762dd','#287ac5'],pastel=['#56dfc5','#b6a0ff','#87c3ff'];
+ const circuits=['#007e71','#7156c2'],bright=['#26e0bc','#ba99ff'];
+ const $=id=>document.getElementById(id),canvas=$('room'),rail=$('rail');
+ const back=document.createElement('canvas');back.width=canvas.width;back.height=canvas.height;
+ const main=canvas.getContext('2d',{alpha:false}),base=back.getContext('2d',{alpha:false});
+ main.scale(2,2);base.scale(2,2);
+ let g=main;
+ const {sin,cos,PI,min,max,abs,round,floor}=Math;
+ function rect(x,y,w,h,c){g.fillStyle=c;g.fillRect(x,y,w,h)}
+ function box(x,y,w,h,c,r=4){
+  g.fillStyle=c;g.beginPath();g.roundRect(x,y,w,h,r);g.fill();
+ }
+ function path(pts,c,w=2,dash=[]){
+  g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(pts[0],pts[1]);
+  for(let i=2;i<pts.length;i+=2)g.lineTo(pts[i],pts[i+1]);
+  if(dash.length)g.setLineDash(dash);g.stroke();if(dash.length)g.setLineDash([]);
+ }
+ function poly(c,...pts){
+  g.fillStyle=c;g.beginPath();g.moveTo(pts[0],pts[1]);for(let i=2;i<pts.length;i+=2)g.lineTo(pts[i],pts[i+1]);
+  g.closePath();g.fill();
+ }
+ function circ(x,y,r,c){g.beginPath();g.arc(x,y,r,0,PI*2);g.fillStyle=c;g.fill()}
+ function word(s,x,y,size,c,align='center',bold=700,mono=false){
+  g.fillStyle=c;g.font=bold+' '+size+'px '+(mono?'Consolas, monospace':'"Microsoft YaHei UI","Microsoft YaHei",sans-serif');
+  g.textBaseline='middle';g.textAlign=align;g.fillText(s,x,y);
+ }
+ function outline(x,y,w,h,c,t=2,pattern=[]){
+  g.lineWidth=t;g.strokeStyle=c;if(pattern.length)g.setLineDash(pattern);g.strokeRect(x,y,w,h);
+  if(pattern.length)g.setLineDash([]);
+ }
+ function clip(x,y,w,h){g.save();g.beginPath();g.rect(x,y,w,h);g.clip()}
+ function stripes(x,y,w,h,c,unit=13,t=5,s=0){
+  clip(x,y,w,h);
+  for(let i=x-h-unit+s%unit;i<x+w+unit;i+=unit)path([i,y+h,i+h,y],c,t);
+  g.restore();
+ }
+ function plus(x,y,c,k=4){rect(x-k,y-.7,k*2,1.4,c);rect(x-.7,y-k,1.4,k*2,c)}
+ function chevron(x,y,c,w=3){path([x-4,y-7,x+3,y,x-4,y+7],c,w)}
+ function arrow(x,y,c){
+  poly(c,x-17,y-3,x+5,y-3,x+5,y-9,x+17,y,x+5,y+9,x+5,y+3,x-17,y+3);
+ }
+ function floorTile(b){
+  const [x,y,w,h]=b;
+  rect(x,y,w,h,'#222e36');
+  rect(x,y,w,4,'#121e25');
+  rect(x,y+5,w,4,'#41525e');
+  rect(x,y+11,w,1,'#162129');
+  for(let i=x+34;i<x+w-4;i+=70)rect(i,y+5,2,4,'#19252c');
+  for(let i=x+14;i<x+w-8;i+=140){
+    rect(i,y+21,4,4,'#3d4d57');rect(i+1,y+22,2,2,'#111e26');
+  }
+  if(x>0){rect(x,y+4,2,h-4,'#14232a');rect(x+2,y+7,2,h-7,'#465661')}
+  if(x+w<W){rect(x+w-4,y+4,4,h-4,'#15232c')}
+  if(y+h<H-2){rect(x,y+h-4,w,4,'#152129')}
+  if(h>38){
+    if(x>0)stripes(x+8,y+15,min(w*.25,37),7,'#4c5f69',9,3);
+    if(x+w<W)stripes(x+w-42,y+15,33,7,'#4c5f69',9,3);
+  }
+ }
+ function prep(m,idx){
+  g=base;
+  rect(0,0,W,H,paper);
+  // Half-tone print, survey crosses and cross sections of an underground test site.
+  for(let x=0;x<=W;x+=28)rect(x-.5,0,1,H,'#1e48510a');
+  for(let y=0;y<H;y+=28)rect(0,y-.5,W,1,'#1e48510a');
+  for(let y=28;y<H;y+=112)for(let x=28;x<W;x+=112)plus(x,y,'#47657432',3.6);
+  poly('#344d5506',802,0,1120,0,1120,208,838,491,310,491);
+  poly('#344d5506',184,500,684,0,711,0,211,500);
+  rect(0,448,1120,52,'#dde2df');
+  for(let x=0;x<W;x+=7)for(let y=5;y<220;y+=7){
+    const k=(x-807)/318-y*.0029;
+    if(k>0)circ(x,y,1.4*min(1,k*1.4),'#a6b7b7a1');
+  }
+  // Faint industrial walls and moving-height rulers make jump distances legible.
+  for(const [x,y,w] of [[-8,275,50],[192,324,40],[206,303,25],[303,377,155],[506,275,51],[544,315,76],[647,318,64],[745,343,120],[807,308,68],[1048,245,79]]){
+    rect(x,y,w,500-y,'#5972760b');
+    rect(x,y,w,2,'#3856640e');
+  }
+  for(const b of m.blocks){
+    const [x,y,w,h]=b;
+    poly('#253b4510',x,y,x+w,y,x+w+16,y+16,x+w+16,y+h+17,x+16,y+h+17,x,y+h);
+    if(x>0&&h>80&&y<350){
+      rect(x-10,y+4,1,h-10,'#bcc6c5');
+      for(let n=6;n<h-4;n+=12)rect(x-(n%48===6?17:13),y+n,n%48===6?8:4,1.4,'#a7b4b4');
+    }
+  }
+  for(let i=0;i<m.blocks.length;i++)floorTile(m.blocks[i]);
+  // Cutaways on stacked floors don't need a seam across their face.
+  for(const [x,y,w,h] of m.blocks)if(h>45&&y+h>=H){
+    for(let u=x+73;u<x+w-20;u+=177){
+      for(let j=0;j<4;j++)rect(u+j*6,H-28,3,13,'#19252d');
+    }
+  }
+  if(m.glass.length||m.target){
+    for(let k=0;k<W;k+=9){
+      if(!m.blocks.some(b=>k>=b[0]&&k<b[0]+b[2]&&b[1]+b[3]>=H)){
+        rect(k,H-5,5,5,'#d37654');rect(k,H-17,2,2,'#e2ac97');
+      }
+    }
+  }
+  let sx=m.start[0],sy=m.start[1];
+  rect(sx-25,sy-3,50,3,'#8a999a');
+  for(const d of [-1,1])path([sx+10*d,sy-11,sx+20*d,sy-11,sx+20*d,sy-5],'#909d9e',2);
+  g=main;
+ }
+ function wire(m,mask,time){
+  for(let j=0;j<m.doors.length;j++){
+    let [X,Y,need]=m.doors[j];
+    m.pads.forEach(([x,y,w],i)=>{
+      if(!(need&(1<<i)))return;
+      const live=mask&(1<<i),color=circuits[i];
+      let pts;
+      if(y>Y+125&&abs(x-X)<65){
+        pts=[x,y+6,x+w*.58,y+6,x+w*.58,Y+47,X,Y+47,X,Y+2];
+      }else{
+        let tail=min(484,max(y,Y)+37+14*i);
+        pts=[x,y+5,x,tail,X+10*(i?1:-1),tail,X+10*(i?1:-1),Y+3];
+      }
+      path(pts,'#8293996a',3);
+      if(live){path(pts,color,3.6);g.lineDashOffset=-time*46;path(pts,bright[i],2,[10,12]);g.lineDashOffset=0}
+      else path(pts,'#a2bbc77a',1.45,[4,6]);
+    });
+  }
+ }
+ function plate(a,i,on,t){
+  let [x,y,w]=a,c=circuits[i];
+  const k=on?2:7;
+  rect(x-w/2-5,y-2,w+10,9,dark);
+  rect(x-w/2,y-k,w,k+5,on?bright[i]:c);
+  rect(x-w/2,y-k,w,2,on?ice:bright[i]);
+  for(let d of [-1,1]){
+    let u=x+d*(w/2+5);rect(u-3,y-7,6,10,dark);
+    rect(u-2,y-9,4,4,on?bright[i]:'#7a8787');
+  }
+  const cy=y-74;
+  box(x-14,cy-14,28,28,on?c:ice,7);g.strokeStyle=c;g.lineWidth=2;g.stroke();
+  word(String.fromCharCode(65+i),x,cy+.5,17,on?ice:c,'center',800,true);
+  if(!on){let dy=sin(t*3)*2;path([x-5,cy+21+dy,x,cy+26+dy,x+5,cy+21+dy],c,2.4)}
+ }
+ function gate([x,y,need],j,game,t,open){
+  let anchor=y>360?y-198:y-130;
+  anchor=Math.max(anchor,34);
+  let c=need===3?'#374854':need===1?circuits[0]:circuits[1],len=(y-anchor-12)*(1-open);
+  // An unbroken thin rail continues up to the ceiling even when the shutter retracts.
+  const y0=x<557?100:0;
+  if(anchor>y0){rect(x-3,y0,6,anchor-y0,'#bac4c0');rect(x-1,y0,2,anchor-y0,'#95a7a6')}
+  rect(x-1,anchor,2,y-anchor,'#25353920');
+  rect(x-18,y-3,36,7,dark);rect(x-10,y-3,20,4,open>.9?bright[0]:c);
+  if(len>1){
+    rect(x-12,anchor+11,24,len,c);
+    stripes(x-9,anchor+12,18,len-2,'#ffffff49',17,7);
+    rect(x-12,anchor+12,3,len,'#18283166');
+    box(x-15,anchor+8+len,30,8,dark,2);
+  }
+  box(x-24,anchor-17,48,34,dark,5);
+  let n=need===3?2:1;
+  for(let i=0;i<2;i++)if(need&(1<<i)){
+    let u=x+(n===1?0:(i?11:-11)),on=game.held&(1<<i);
+    word(String.fromCharCode(65+i),u,anchor-1,16,on?bright[i]:'#f6f4e8','center',800,true);
+    rect(u-6,anchor+10,12,3,on?bright[i]:'#69757a');
+  }
+ }
+ function bridge([x,y,w],gone,t){
+  const color=gone?'#ad9eab':'#547481';
+  rect(x,y,w,17,gone?'#535d7310':'#aacbdd80');
+  path([x,y,x+w,y],color,2.5,gone?[6,6]:[]);
+  path([x,y+17,x+w,y+17],color,1.3,[5,4]);
+  if(!gone)for(let j=x;j<x+w-22;j+=26)path([j+1,y+14,j+10,y+4,j+16,y+4,j+7,y+14],'#7ca1b2aa',2);
+  word(gone?'晶体穿透':'玻璃桥',x+w/2,y+56,13,color);
+ }
+ function gem(x,y,t,mini=false){
+  const q=mini?.61:1;
+  g.save();g.translate(x,y+sin(3*t)*(mini?1:4));g.scale(q,q);
+  poly('#765219',0,-21,15,0,0,21,-15,0);poly('#ffbb32',0,-17,12,0,0,17,-12,0);
+  poly('#ffdf81',0,-17,0,0,-12,0);poly('#eb8018',0,17,0,0,12,0);
+  poly('#fffce7',0,-7,5,0,0,7,-5,0);
+  if(!mini){plus(22,-12+5*sin(t*2),'#e3a211',4);plus(-18,12+5*cos(t*2),'#c48919',3)}
+  g.restore();
+ }
+ function exit(m,ready,t){
+  let [x,y]=m.end;
+  const ac=ready?orange:'#f9be47';
+  rect(x-34,y-86,68,86,'#bcc6c0');rect(x-30,y-91,60,91,dark);
+  rect(x-24,y-84,48,84,'#394851');rect(x-21,y-82,42,82,'#1c2e33');
+  rect(x-20,y-83,40,3,ac);rect(x-32,y-4,64,4,ac);
+  if(ready){
+    for(let j=-1;j<=1;j++){
+      let u=x+6*sin(t*3)*.5+j*10;
+      g.globalAlpha=.65+.32*cos(t*4-j*1.7);chevron(u,y-40,'#ff934a',4);g.globalAlpha=1;
+    }
+  }else gem(x,y-40,t,true);
+  word('出口',x,y-110,15,dark);
+  for(let v of [-1,1])rect(x+v*27-1,y-72,2,17,'#7d8e93');
+ }
+ function person(p,id,step,t,moving,ghost=false){
+  const isPast=id>=0,c=isPast?echo[id]:orange;
+  const walk=p.ground&&moving&&abs(p.vx)>10;
+  g.save();g.translate(round(p.x),round(p.y));
+  g.scale(p.face,1);
+  if(ghost)g.globalAlpha=.23;
+  const k=walk?floor(step/5)%4:0;
+  const bob=walk?k%2:!p.ground?-1:sin(t*3)>.4?1:0;
+  const a=walk?[0,3,1,-3][k]:p.ground?0:-2;
+  // Boots, short overalls and a flip-up visor. The flat top is the collider.
+  box(-12+a,-8,10,8,ink,1);box(3-a,-8-(p.ground?0:3),10,8,ink,1);
+  g.translate(0,bob);
+  box(-11,-19,22,14,dark,3);rect(-9,-17,18,10,c);
+  box(-15,-19,7,11,dark,2);box(-14,-18,5,7,isPast?pastel[id]:'#9f3a1d',1);
+  box(-16,-17-a,8,10,dark,2);rect(-15,-16-a,6,6,c);
+  box(8,-17+a,7,9,dark,2);rect(9,-16+a,5,6,c);
+  box(-16,-38,32,24,dark,5);
+  box(-14,-36,28,20,c,3);rect(-11,-35,17,2,isPast?'#b8faee':'#ffb979');
+  box(-8,-31,25,13,dark,3);rect(-15,-29,3,7,isPast?pastel[id]:'#b5391d');
+  const blink=sin(t*2.15+id)>.994&&p.ground;
+  for(let d of [1,10])rect(d,-27+(blink?3:0),3,blink?1:6,ice);
+  rect(-7,-14,14,2,isPast?pastel[id]:'#fad378');
+  if(isPast){rect(-17,-40,34,3,echo[id]);rect(-14,-39,28,1,ice)}
+  g.restore();
+ }
+ function route(tape,i,tick){
+  let c=echo[i],stop=tape[tape.length-1];
+  g.save();g.globalAlpha=.55;
+  const pts=[];
+  for(let j=0;j<tape.length;j+=2)pts.push(tape[j].x,tape[j].y-19);
+  path(pts,c,1.8,[3,6]);g.restore();
+  if(tick+5<tape.length){
+    person(stop,i,tape.length,0,false,true);
+    rect(stop.x-16,stop.y-40,32,2,c);
+    for(let s of [-1,1])path([stop.x+21*s,stop.y-33,stop.x+21*s,stop.y-44,stop.x+14*s,stop.y-44],c,1.6);
+  }
+ }
+ function tag(x,y,label,bg,fg=ice){
+  let width=label.length>2?label.length*13+15:34;
+  x=max(width/2+3,min(W-width/2-3,x));y=max(y,14);
+  box(x-width/2,y-10,width,21,bg,4);
+  poly(bg,x-4,y+10,x+4,y+10,x,y+15);
+  word(label,x,y+.5,12,fg);
+ }
+ function paint(game,t,meta){
+  g=main;g.drawImage(back,0,0,W,H);
+  let m=game.m,p=game.actor,tick=game.tick;
+  wire(m,game.held,t);
+  for(let i=0;i<m.doors.length;i++){
+    const a=m.doors[i];gate(a,i,game,t,meta.gates[i]||0);
+  }
+  m.pads.forEach((a,i)=>plate(a,i,game.held&(1<<i),t));
+  m.glass.forEach(a=>bridge(a,game.key,t));
+  exit(m,!m.key||game.key,t);
+  if(m.key&&!game.key)gem(m.key[0],m.key[1],t);
+  const header=document.getElementById('titleblock');
+  const faded=p.y<137&&p.x<500;
+  if(header.classList.contains('fade')!==faded)header.classList.toggle('fade',faded);
+  if(m.target&&!game.tapes.length){
+    let [x,y]=m.target;
+    outline(x-26,y-36,52,54,'#e2804c',2,[6,4]);plus(x,y-9,'#e2804c',6);
+    word('在这里按 Enter',x,y-58,14,'#a74c21');
+  }
+  if(game.index===0){
+    if(!game.tapes.length&&!(game.held&1)){
+      g.save();g.translate(199,388);g.scale(-1,1);arrow(0,0,'#418f82');g.restore();
+      word('先踩这里',132,294,14,circuits[0]);
+    }else if(game.tapes.length){
+      arrow(351,386,orange);
+    }
+    for(const [x,y] of [[380,365],[840,356]]){
+      path([x-7,y+9,x+7,y-5,x+7,y+3],'#617377',2.5);rect(x-2,y-6,10,2.4,'#617377');
+    }
+  }
+  if(game.index===1&&game.tapes.length===0){
+    outline(469,374,34,38,'#7b9091',1.6,[5,4]);word('墙脚',483,353,13,'#657a7c');
+  }
+  if(game.index===4){
+    word('上层',57,244,13,'#b5c2c4');
+    word('下层',57,442,13,'#b5c2c4');
+    arrow(280,338,'#8fa7a7');
+  }
+  for(let i=0;i<game.tapes.length;i++)route(game.tapes[i],i,tick);
+  if(game.running&&game.tapes.length<m.slots){
+    const line=[];
+    for(let j=max(0,game.track.length-39);j<game.track.length;j+=2){
+      let a=game.track[j];line.push(a.x,a.y-19);
+    }
+    if(line.length>=4)path(line,'#eb602552',2,[3,5]);
+  }
+  for(let i=0;i<game.echoes.length;i++){
+    const a=game.echoes[i],tape=game.tapes[i],moving=tick<tape.length-1;
+    let overlap=abs(p.x-a.x)<33&&abs(p.y-a.y)<35;
+    if(overlap){rect(a.x-18,a.y-40,36,3,echo[i]);continue}
+    if(game.key&&moving&&a.ground&&tick>0&&abs(tape[tick-1].x-a.x)>1){
+      box(a.x-40,a.y-40,80,4,echo[i],2);
+      rect(a.x-40,a.y-40,80,1,ice);
+    }
+    person(a,i,tick,t,game.running&&moving);
+    if(abs(a.x-p.x)>45||p.y>a.y){
+      const onPad=m.pads.some(s=>Sim.hasFoot(a,s));
+      if(!onPad&&a.y>75){
+        box(a.x-10,a.y-66,20,18,echo[i],4);word(i+1,a.x,a.y-56.5,12,ice,'center',800,true);
+      }
+    }
+  }
+  if(p.y<=H+36){
+    if(p.ground&&p.ride<0)box(p.x-20,p.y-1,40,3,'#17293147',1.3);
+    person(p,-1,tick,t,game.running);
+    if(game.key)gem(p.x-20*p.face,p.y-37,t,true);
+    if(!game.running&&!game.win&&!meta.demo){
+      let txt=game.tapes.length?'现在':'你';
+      tag(p.x,p.y-62+sin(t*3)*2,txt,ink);
+    }else if(game.tapes.length<m.slots&&game.running&&p.y>221&&game.index!==4&&game.index<9&&m.pads.some(a=>Sim.hasFoot(p,a))){
+      tag(p.x,p.y-113,'按 Enter 录制',dark);
+    }else if(p.ride>=0&&game.index===1){
+      tag(p.x,p.y-64,'再跳一次',ink);
+    }
+  }
+  for(let q of meta.fx){
+    g.globalAlpha=min(1,q.life*3);rect(q.x-q.size/2,q.y-q.size/2,q.size,q.size,q.col);
+  }
+  g.globalAlpha=1;
+  if(meta.flash>0){
+    rect(0,0,W,H,'rgba(255,251,218,'+meta.flash*.27+')');
+    const x=W*(1-meta.flash);
+    rect(x,0,3,H,'#ffffffc0');
+    rect(x-20,0,20,H,'#ffffff44');
+  }
+  if(meta.demo&&!game.win){
+    const display=meta.demoKeys||'准备';
+    box(422,444,276,38,dark,4);word('演示中    '+display,560,463,16,ice);
+  }
+  timeline(game);
+ }
+ function timeline(game){
+  let w=rail.clientWidth,h=rail.clientHeight;
+  if(!w||!h)return;
+  const d=2;
+  if(rail.width!==w*d||rail.height!==h*d){rail.width=w*d;rail.height=h*d}
+  g=rail.getContext('2d');g.setTransform(d,0,0,d,0,0);
+  g.clearRect(0,0,w,h);let x=8,width=w-18;
+  let y=h*.49,N=game.m.slots;
+  for(let j=0;j<=60;j++){
+    let u=x+j*width/60;
+    rect(round(u),y-(j%4===0?11:5),1,j%4===0?10:5,j%4===0?'#7d8e97':'#4c5e66');
+    if(j%20===0)word((j/4)+'s',u,h*.14,max(9,h*.18),'#a2b0b5','center',500,true);
+  }
+  const f=game.tick/MAX;
+  rect(x,y,width,5,'#495862');rect(x,y,width*f,5,orange);
+  let step=min(h*.183,(h*.43-1)/N);
+  for(let i=0;i<N;i++){
+    let v=y+9+i*step,tape=game.tapes[i];
+    rect(x,v,width,3,'#354249');
+    if(tape){
+      const X=x+width*(tape.length-1)/MAX;
+      rect(x,v,X-x,4,pastel[i]);
+      path([X,v+1.5,w-11,v+1.5],pastel[i]+'7a',2,[3,6]);
+      rect(X-2,v-1,4,7,pastel[i]);
+    }
+  }
+  let now=x+width*f;
+  rect(now-1,y-8,2,h-y+7,'#ff9c61');
+  poly(orange,now-5,y-11,now+5,y-11,now,y-3);
+  g=main;
+ }
+ return {paint,prep,echo,pastel};
+})();
+const app=(()=>{
+ 'use strict';
+ const $=id=>document.getElementById(id),clamp=Sim.clamp;
+ const stored=(k,d)=>{try{return JSON.parse(localStorage.getItem('yesterday2.'+k))??d}catch{return d}};
+ function save(k,v){try{localStorage.setItem('yesterday2.'+k,JSON.stringify(v))}catch{}}
+ let best=stored('best',{}),sound=stored('audio',true),ac=null;
+ let mode='',game,held=new Set(),jump=false,showHelp=0,delay=0,wonDelay=0,idle=0,clock=0,reveal=0;
+ const anim={gates:[],fx:[],flash:0,demo:null,demoKeys:''};
+ function audio(){
+  if(!sound)return;
+  try{if(!ac)ac=new AudioContext();if(ac.state==='suspended')ac.resume().catch(()=>{})}catch{}
+ }
+ function beep(k){
+  if(!ac||!sound||ac.state!=='running')return;
+  const data={
+   jump:[[330,515,.105,.028]],ride:[[592,692,.11,.029],[890,930,.12,.014,.042]],
+   land:[[112,62,.067,.029]],save:[[520,206,.19,.033],[770,410,.25,.022,.045]],
+   reset:[[342,254,.1,.019]],fall:[[204,69,.22,.027]],switch:[[414,536,.053,.022]],
+   undo:[[400,278,.17,.026]],key:[[740,740,.16,.025],[1108,1108,.21,.018,.09]],
+   win:[[392,392,.21,.031],[523,523,.23,.031,.074],[659,659,.28,.028,.15],[784,784,.44,.025,.226]]
+  }[k];
+  if(!data)return;
+  for(const [f,F,d,v,shift=0]of data){
+   const t=ac.currentTime+shift,src=ac.createOscillator(),g=ac.createGain();
+   src.type=k==='jump'||k==='land'?'triangle':'sine';
+   src.frequency.setValueAtTime(f,t);src.frequency.exponentialRampToValueAtTime(F,t+d);
+   g.gain.setValueAtTime(.00001,t);g.gain.exponentialRampToValueAtTime(v,t+.009);g.gain.exponentialRampToValueAtTime(.00001,t+d);
+   src.connect(g);g.connect(ac.destination);src.start(t);src.stop(t+d+.015);
+  }
+ }
+ function setSpeaker(){
+  $('sound').classList.toggle('muted',!sound);$('sound').setAttribute('aria-label',sound?'关闭音效':'开启音效');
+ }
+ function speaker(){sound=!sound;setSpeaker();save('audio',sound);if(sound){audio();beep('key')}}
+ function burst(x,y,col,n=9,force=1){
+  for(let i=0;i<n;i++){
+   anim.fx.push({x,y,col,vx:(Math.random()-.5)*140*force,vy:-(48+Math.random()*88)*force,life:.15+Math.random()*.27,size:2+Math.random()*4});
+  }
+ }
+ function notify(text='',duration=1.36){
+  $('notice').textContent=text;$('notice').classList.toggle('on',!!text);reveal=duration;
+ }
+ function removeKeys(){
+  held.clear();jump=false;document.querySelectorAll('.active[data-key]').forEach(b=>b.classList.remove('active'));
+ }
+ function info(){
+  const i=game.index,m=game.m,n=game.tapes.length;
+  $('no').textContent=String(i+1).padStart(2,'0');$('title').textContent=m.name;
+  let msg=m.goal;
+  if(i===0)msg=n?'现在向右走，跳上台阶。回声会替你打开 A 门。':'向左踩住 A，按 Enter 留下回声。再向右走到出口。';
+  if(i===1&&n)msg='跳到回声头上，落稳后再跳，就能翻过高墙。';
+  if(i===2&&n)msg='在崖边让回声先跳半拍，再跟上去踩它的头。';
+  if(i===3&&n===1)msg='穿过 A 门，跳上 B 踏板，再按一次 Enter。';
+  if(i===3&&n===2)msg='等两个回声踩好踏板，从右侧出去。';
+  if(i===4&&n)msg='留意两道门开启的时机。';
+  if(i===5&&n)msg='取走晶体，再回到左岸。';
+  if(i===6&&n)msg='回声仍然走原来的路线，哪怕玻璃已经消失。';
+  $('objective').textContent=msg;
+  $('count').textContent=n+' / '+m.slots;
+  $('slots').innerHTML=Array.from({length:m.slots},(_,i)=>'<i'+(i<n?' style="background:'+Ink.pastel[i]+';border-color:transparent"':'')+'></i>').join('');
+  $('rlabel').textContent=n>=m.slots?'回声已满':'录下回声';
+  $('record').disabled=n>=m.slots;
+  $('undo').disabled=!n;
+  $('stopDemo').hidden=!anim.demo;
+  $('hint').disabled=!!anim.demo;
+  $('bar').style.visibility=anim.demo?'hidden':'visible';
+  hud();
+ }
+ function hud(){
+  let left=(MAX-game.tick)/FPS,desc=game.win?'已抵达':mode?'已暂停':!game.running?'移动后开始':held.has('ShiftLeft')?'慢放中':game.tapes.length>=game.m.slots?'最后一轮':'正在录制';
+  $('time').textContent=left.toFixed(2).padStart(5,'0');
+  if($('state').textContent!==desc)$('state').textContent=desc;
+  $('timebox').classList.toggle('live',game.running&&!mode);
+  $('timebox').classList.toggle('urgent',left<3.001);
+ }
+ function newLevel(i){
+  i=clamp(i,0,maps.length-1);game=new Sim.Chamber(i,event);
+  anim.demo=null;anim.demoKeys='';anim.gates=game.m.doors.map(()=>0);
+  anim.fx=[];anim.flash=0;delay=0;wonDelay=0;showHelp=0;idle=0;
+  close();notify();info();Ink.prep(game.m,i);save('level',i);
+ }
+ function event(type,p){
+  if(type==='empty'){notify('先移动或跳跃，再按 Enter 录下路线');return}
+  if(type==='jump'||type==='land'||type==='ride'||type==='key'||type==='switch'){
+    beep(type);
+    if(type!=='switch'){
+      burst(p.x,p.y,type==='ride'?'#13b49c':type==='key'?'#ffc042':'#75878c',type==='key'?15:5,type==='key'?1.4:.52);
+    }
+    if(type==='key'&&!anim.demo&&game.index===5)notify('拿到晶体了，脚下的玻璃会失效',1.4);
+    return;
+  }
+  if(type==='win'){
+    burst(p.x,p.y-10,'#ff7027',44,1.82);beep('win');removeKeys();notify();
+    wonDelay=.55;
+    if(!anim.demo){
+      let score={frames:game.tapes.reduce((a,t)=>a+t.length-1,game.tick),echoes:game.tapes.length};
+      const prev=best[game.index];
+      if(!prev||score.echoes<prev.echoes||score.echoes===prev.echoes&&score.frames<prev.frames){
+        best[game.index]=score;save('best',best);
+      }
+    }
+    return;
+  }
+  removeKeys();idle=0;anim.flash=1;anim.fx=[];anim.gates.fill(0);info();
+  let n=game.tapes.length;
+  beep(type==='auto'?'save':type==='clear'?'reset':type);
+  if(anim.demo)return;
+  let text={fall:'跌落了 · 本轮重试，回声保留',timeout:'时间到 · 重新开始本轮',clear:'已重置本关',reset:'重试本轮',undo:'撤销了最近一段回声',auto:'15 秒已到 · 自动留下回声',save:'回声 '+n+' 已留下 · 移动后开始下一轮'}[type];
+  if(type==='fall'&&(game.index===6||game.index===8)&&n===game.m.slots)text='和回声同时往右，起跳后保持方向，落稳再松开';
+  if(type==='save'){
+    const foot=game.m.pads.some(a=>Sim.hasFoot(p,a));
+    if(game.index===0&&!foot)text='终点没踩住 A，按 Z 可以重录';
+    if(game.index===1&&p.x<448)text='要靠近墙脚才好借力，按 Z 可重录';
+    if(game.index===2&&p.y<341)text='回声可能太高。按 Z 重录，晚一点再按 Enter';
+    if(game.index===2&&p.y>418)text='回声可能太低。按 Z 重录，早点按 Enter';
+    if(game.index===5&&Math.abs(p.x-520)>110)text='回声可能离得太远，按 Z 可以重录';
+    if(game.index===6&&p.x<820)text='渡船没到对岸。按 Z 后一路走到右岸再录制';
+  }
+  notify(text,1.55);
+ }
+ const secs=f=>(f/FPS).toFixed(2)+' s';
+ function btn(key,title,primary=false){
+  return '<button '+(primary?'class="prim" ':'')+'data-do="'+key+'">'+title+'</button>';
+ }
+ function dialog(which,code,heading,inner,buttons='',exit=true){
+  mode=which;removeKeys();hud();$('overlay').hidden=false;
+  const a=$('dialog');a.className=which;
+  a.innerHTML=(exit?'<button data-do="back" class="close" aria-label="返回">×</button>':'')+
+    '<div class="eyebrow">'+code+'</div><h2 id="modalTitle">'+heading+'</h2>'+inner+
+    (buttons?'<div class="buttons">'+buttons+'</div>':'');
+ }
+ function close(){
+  mode='';removeKeys();$('overlay').hidden=true;$('dialog').innerHTML='';delay=0;
+  if(game)hud();
+ }
+ function choose(){
+  const score=Object.keys(best).length;
+  let html='<div class="levels">';
+  for(let [i,m] of maps.entries()){
+    html+='<button class="level '+(i===game.index?'current':'')+'" data-do="level'+i+'"><b>'+
+      String(i+1).padStart(2,'0')+'</b><strong>'+m.name+'</strong><small>'+(best[i]?best[i].echoes+' 回声 · '+secs(best[i].frames):m.tag)+'</small>'+(best[i]?'<i>✓</i>':'')+'</button>';
+  }
+  dialog('choose','已完成 '+score+' / '+maps.length,'选择关卡',html+'</div>');
+ }
+ function help(review=false){
+  if(anim.demo||game.win)return;
+  const list=game.m.tips;
+  showHelp=Math.min(list.length-1,Math.max(showHelp,review?0:game.tapes.length));
+  const final=showHelp===list.length-1;
+  dialog('hint','提示 '+(showHelp+1)+' / '+list.length,game.m.name,'<p>'+list[showHelp]+'</p>',
+    (showHelp>0?btn('prevTip','上一条'):'')+(final?btn('demo','观看演示'):btn('more','下一条'))+btn('back','继续游戏',true));
+ }
+ function paused(){
+  if(mode==='pause'){close();return}
+  if(mode||game.win)return;
+  dialog('pause',anim.demo?'演示暂停':'第 '+(game.index+1)+' 关　/　'+game.m.name,'时间暂停',
+   '<p>移动或跳跃开始计时。按 Enter 封存这一轮，回声会从头重走，再停在终点。<br>也可以用 A、D 移动，W 跳跃，S 从肩上落下。按住 Shift 可以慢放。</p>',
+   (anim.demo?btn('stop','退出演示'):btn('retry','重试本轮')+btn('clear','重置本关'))+btn('back','继续',true));
+ }
+ function victory(){
+  const n=game.index+1, demo=!!anim.demo, final=n===maps.length;
+  if(demo){
+    dialog('film','演示结束',game.m.name,'<p>演示不会写入成绩。返回后，你之前留下的回声和本轮进度都还在。</p>',
+      btn('repeat','再看一遍')+btn('stop','自己试试',true),false);return;
+  }
+  const total=game.tapes.reduce((a,t)=>a+t.length-1,game.tick);
+  const count=Object.keys(best).length;
+  let head=final?(count===maps.length?'十二关，全部通过。':'抵达最后一关。'):game.m.name+' · 通过';
+  let result='<div class="result"><div><b>'+game.tapes.length+'</b>使用回声</div><div><b>'+secs(total)+'</b>有效总时长</div><div><b>'+count+' / '+maps.length+'</b>已完成</div></div>';
+  dialog('won','ROOM '+String(n).padStart(2,'0')+'   /   '+maps.length,head,result,
+   btn('again','再玩本关')+(final?btn('choose','选择关卡',true):btn('next','下一关　↵',true)),false);
+ }
+ function startDemo(){
+  const previous=anim.demo?anim.demo.real:game;
+  game=new Sim.Chamber(previous.index,event);
+  anim.demo={real:previous,tape:0,segment:0,frame:0,delay:53,record:0};
+  anim.demoKeys='第 1 轮';anim.gates.fill(0);wonDelay=0;anim.fx=[];anim.flash=0;
+  close();notify();info();
+ }
+ function endDemo(){
+  if(!anim.demo)return;
+  game=anim.demo.real;anim.demo=null;anim.fx=[];anim.flash=0;wonDelay=0;close();info();
+ }
+ function demoStep(){
+  const d=anim.demo;
+  if(d.delay>0){d.delay--;return}
+  const row=routes[game.index][d.tape],a=row[d.segment];
+  if(!a){
+    if(d.record++===0)anim.demoKeys='Enter  留下回声';
+    if(d.record===16){
+      game.save();d.tape++;d.frame=0;d.segment=0;d.delay=43;d.record=0;anim.demoKeys='第 '+(d.tape+1)+' 轮';
+    }
+    return;
+  }
+  const [dir,dur,jump]=a;
+  anim.demoKeys=(dir===1?'向右 →':dir===-1?'向左 ←':'停下')+(jump&&d.frame<23?'  + 跳跃':'');
+  game.step(dir,!!jump&&d.frame===0);
+  if(++d.frame>=dur){d.frame=0;d.segment++}
+ }
+ function action(id){
+  audio();
+  if(id.startsWith('level')){newLevel(Number(id.slice(5)));return}
+  switch(id){
+   case 'back':if(game.win&&wonDelay<=0)victory();else close();break;
+   case 'again':newLevel(game.index);break;
+   case 'next':newLevel(game.index+1);break;
+   case 'more':showHelp++;help();break;
+   case 'prevTip':showHelp--;help(true);break;
+   case 'retry':close();game.reset();break;
+   case 'clear':close();game.reset('clear');break;
+   case 'choose':choose();break;
+   case 'repeat':case 'demo':startDemo();break;
+   case 'stop':endDemo();break;
+  }
+ }
+ $('overlay').onclick=e=>{
+  const b=e.target.closest('[data-do]');if(b)action(b.dataset.do);else if(e.target===$('overlay')&&mode!=='won'&&mode!=='film')action('back');
+ };
+ $('pause').onclick=paused;$('select').onclick=()=>mode==='choose'?action('back'):choose();
+ $('hint').onclick=()=>mode==='hint'?action('back'):help();$('sound').onclick=speaker;
+ $('stopDemo').onclick=endDemo;
+ let keymap={NumpadEnter:'Enter',ShiftRight:'ShiftLeft',KeyA:'ArrowLeft',KeyD:'ArrowRight',ArrowUp:'Space',KeyW:'Space',KeyS:'ArrowDown'};
+ const supported=['ArrowLeft','ArrowRight','ArrowDown','Space','KeyZ','KeyQ','KeyT','KeyM','KeyH','Escape','Enter','KeyP','ShiftLeft'];
+ function press(k){
+  audio();
+  if(k==='KeyM'){speaker();return}
+  if(k==='Escape'||k==='KeyP'){
+    if(mode==='won'||mode==='film'){if(mode==='film')endDemo();return}
+    if(mode)action('back');else if(anim.demo)endDemo();else paused();
+    return;
+  }
+  if(mode){
+    if(k==='Enter'||k==='Space'){
+      if(mode==='won')action(game.index===maps.length-1?'choose':'next');
+      else if(mode==='film')endDemo();else if(mode!=='choose')action('back');
+    }else if(k==='KeyH'&&mode==='hint')close();
+    return;
+  }
+  if(anim.demo||game.win)return;
+  if(k==='KeyH'){help();return}
+  if(k==='KeyQ'){game.reset();return}
+  if(k==='KeyT'){game.reset('clear');showHelp=0;return}
+  if(k==='KeyZ'){if(!game.tapes.length){notify('还没有录下回声');return}game.reset('undo');showHelp=0;return}
+  if(k==='Enter'){if(game.tapes.length>=game.m.slots){notify('回声已满 · 按 Z 撤销最近一段，按 Q 重试本轮');return}game.save();return}
+  if(k==='Space')jump=true;
+  if(k==='ArrowLeft'||k==='ArrowRight'||k==='Space'||k==='ArrowDown'||k==='ShiftLeft'){
+    held.add(k);const b=document.querySelector('[data-key="'+k+'"]');if(b)b.classList.add('active');
+  }
+ }
+ function release(k){
+  held.delete(k);const b=document.querySelector('[data-key="'+k+'"]');if(b)b.classList.remove('active');
+ }
+ window.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.altKey||e.metaKey)return;
+  let k=keymap[e.code]||e.code;
+  if(!supported.includes(k))return;
+  if(e.target.matches('button:focus-visible')&&mode&&(k==='Enter'||k==='Space'))return;
+  e.preventDefault();if(!e.repeat)press(k);
+ });
+ window.addEventListener('keyup',e=>release(keymap[e.code]||e.code));
+ document.addEventListener('pointerdown',e=>{
+  if(e.button!==0)return;
+  audio();const b=e.target.closest('[data-key]');
+  if(!b||b.disabled||mode)return;
+  e.preventDefault();b.setPointerCapture(e.pointerId);press(b.dataset.key);
+ });
+ for(const ev of ['pointerup','pointercancel','lostpointercapture'])document.addEventListener(ev,e=>{
+  const b=e.target.closest?.('[data-key]');if(b)release(b.dataset.key);
+ });
+ window.addEventListener('blur',()=>{removeKeys();if(game&&game.running&&!mode)paused()});
+ function advance(){
+  if(mode)return;
+  if(game.win){
+    if(wonDelay>0){wonDelay-=1/FPS;if(wonDelay<=0)victory()}
+  }else if(anim.demo)demoStep();
+  else {
+    const dir=Number(held.has('ArrowRight'))-Number(held.has('ArrowLeft'));
+    game.step(dir,jump,false,held.has('ArrowDown'));jump=false;
+  }
+  for(let i=0;i<game.m.doors.length;i++){
+    const mask=game.m.doors[i][2],v=game.held&mask;
+    const next=v===mask?1:0;
+    anim.gates[i]+=clamp(next-anim.gates[i],-.12,.16);
+  }
+  anim.flash=Math.max(0,anim.flash-.075);
+  for(const p of anim.fx){p.x+=p.vx/FPS;p.y+=p.vy/FPS;p.vy+=410/FPS;p.life-=1/FPS}
+  anim.fx=anim.fx.filter(p=>p.life>0);
+  if(reveal>0){reveal-=1/FPS;if(reveal<=0)notify('',0)}
+ }
+ let prev=performance.now(),acc=0;
+ function frame(now){
+  let delta=Math.min(.12,(now-prev)/1000);prev=now;
+  if(held.has('ShiftLeft')&&!anim.demo)delta*=.42;
+  if(!mode)clock+=delta;
+  acc+=delta;
+  while(acc>=1/FPS){advance();acc-=1/FPS}
+  if(!mode||idle===0){hud();Ink.paint(game,clock,anim)}
+  idle=mode?idle+1:0;
+  requestAnimationFrame(frame);
+ }
+ window.addEventListener('resize',()=>{idle=0});
+ setSpeaker();newLevel(Number(stored('level',0))||0);requestAnimationFrame(frame);
+ return {status:()=>({level:game.index+1,position:[game.actor.x,game.actor.y],ride:game.actor.ride,
+   running:game.running,tick:game.tick,tapes:game.tapes.length,key:game.key,mask:game.held,
+   win:game.win,screen:mode,demo:!!anim.demo})};
+})();
+
+window.Yesterday=app;})();</script>
+</body></html>

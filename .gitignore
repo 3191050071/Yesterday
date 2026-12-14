@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+*.zip
+!/dist/昨日的我-试玩版.zip
+/preview/*.png
+.venv/
+.DS_Store
+Thumbs.db
